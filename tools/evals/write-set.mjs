@@ -52,8 +52,13 @@ export function pathMatches(pattern, file) {
   if (!pattern.includes('*')) return file === pattern;
 
   const source = pattern
-    .split(/(\*\*|\*)/)
-    .map((part) => (part === '**' ? '.*' : part === '*' ? '[^/]*' : escapeRegExp(part)))
+    .split(/((?<=^|\/)\*\*\/|\*\*|\*)/)
+    .map((part) => {
+      if (part === '**/') return '(?:[^/]+/)*';
+      if (part === '**') return '.*';
+      if (part === '*') return '[^/]*';
+      return escapeRegExp(part);
+    })
     .join('');
 
   return new RegExp(`^${source}$`).test(file);
