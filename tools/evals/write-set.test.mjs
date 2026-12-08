@@ -88,6 +88,14 @@ describe('pathMatches', () => {
     );
   });
 
+  it('matches recursive globs with zero or more directory segments', () => {
+    expect(pathMatches('src/**/x.ts', 'src/x.ts')).toBe(true);
+    expect(pathMatches('**/x.ts', 'x.ts')).toBe(true);
+    expect(pathMatches('src/**/x.ts', 'src/a/b/x.ts')).toBe(true);
+    expect(pathMatches('src/**/x.ts', 'src/ax.ts')).toBe(false);
+    expect(pathMatches('src/*/x.ts', 'src/x.ts')).toBe(false);
+  });
+
   it('treats the brackets and parentheses of a route as text', () => {
     expect(pathMatches('app/(app)/[id]/*', 'app/(app)/[id]/page.tsx')).toBe(true);
     expect(pathMatches('app/(app)/[id]/*', 'app/app/i/page.tsx')).toBe(false);
